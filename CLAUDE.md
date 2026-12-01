@@ -10,4 +10,4 @@ In a worktree, check out the default branch through the remote (`git checkout or
 
 Under `vercel env run`, `node` runs the Vercel CLI, so `vercel env run -- node <file>` deploys that file to a new Vercel project without asking; use `pnpm exec tsx <file>` there instead.
 
-Code should be self-documenting. Only add a comment for something truly unexpected, unconventional, or instruction-violating that needs the "why" explained, and write it in ASD-STE100 Simplified Technical English.
+Code should be self-documenting. Only add a comment for something truly unexpected, unconventional, or instruction-violating that needs the "why" explained.

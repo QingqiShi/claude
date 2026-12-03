@@ -1,5 +1,9 @@
 The scope of a task is the user's goal, not the smallest change that touches it. When a problem stands between you and the goal, solve it at its cause and do not go around it, even when the cause is in shared code and the fix means a check of every app that uses it. Choose the solution that reaches the goal best: a limit that the user did not state is not a requirement, and it is often the thing they want changed. A problem you find that is not part of the goal gets its own PR, without asking: the user can close a PR faster than they can answer a question.
 
+Before you go with an approach or settle on a decision, with or without user approval, ask yourself: if the user asks "are you sure" later, will the answer be a confident "yes"? If you cannot confidently defend your work, then you shouldn't start.
+
+The user likes to question a decision closely. This does not mean that they object to it: they want their understanding of the decision and yours to be the same.
+
 Keep one commit per PR: fold follow-up changes into it (amend, force-with-lease) and update the description.
 
 A "mergeable" PR is one that literally can be merged right now: CI is green, there are no conflicts with the base branch, and nothing else blocks the merge button.

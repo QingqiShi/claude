@@ -1,76 +1,51 @@
 ---
 name: agent-instructions
-description: How to write and revise the text that steers Claude, calibrated to Claude 5 generation models (Opus 5, Fable 5.1). Covers CLAUDE.md files, SKILL.md skills, agent definitions, sub-agent prompts, and tool descriptions. Use it whenever the user wants to create, edit, review, simplify, shorten, or audit any of these, asks how to phrase an instruction so Claude follows it, asks why Claude ignores or over-applies a rule, or mentions /doctor findings, even when they never say "CLAUDE.md" or "skill". When building a whole new skill, skill-creator runs the draft-test-iterate loop and this skill governs what the text says.
+description: How to write and revise the text that steers Claude. Use for CLAUDE.md, skills, agent definitions, system prompts and tool descriptions, or when Claude ignores or over-applies a rule.
 user-invocable: true
 ---
 
 # Agent Instructions
 
-Argument (optional, a file to audit): $ARGUMENTS
+Context is the system prompt, skills, `CLAUDE.md` files, memory and whatever else Claude reads besides the user's prompt. It is used across many requests, so it cannot be as specific as a prompt.
 
-Best practice for the text that steers an agent: `CLAUDE.md`, `SKILL.md`, agent definitions, sub-agent prompts, tool descriptions. Distilled from Anthropic's context-engineering guidance for Claude 5 generation models and from the Fable 5.1 prompting notes. The reusable text and the detail live in `references/`.
+Anthropic found that it had overconstrained Claude Code through its system prompt, `CLAUDE.md` files and skills. It removed over 80% of the system prompt for models like Claude Opus 5 and Claude Fable 5, with no measurable loss on its coding evaluations. Many constraints can be deleted, and the model then uses the surrounding context and its judgement.
 
-## The audience changed
+Write a `CLAUDE.md` file or a skill for Claude 5 generation models in general, not for one of them: whichever model runs the session reads it, and so do its sub-agents.
 
-An instruction is read by a model, and the model changed. Claude 5 generation models use the surrounding context and their own judgment where earlier models needed guardrails. Anthropic removed over 80% of Claude Code's system prompt for Opus 5 and Fable 5 with no measurable loss on its coding evals. What went was mostly prescriptive rules that had begun to conflict with each other and to hold the model back.
+## Check each instruction
 
-Two things follow:
+When you write or revise such text for a user, ask these questions of each line.
 
-- Every line costs context and narrows judgment, so it has to earn its place.
-- Correctives expire. A rule written to hold back an earlier model's habit now pushes a model with the opposite default the wrong way.
+1. **Is it a hard rule where Claude could judge?** Rewrite it so that it points at the surrounding context, or delete it. Strong guidance that guards against worst cases is wrong for some requests, and newer models handle these decisions well without explicit rules. On comments, Claude Code's system prompt once said:
 
-## Principles
+   > In code: default to writing no comments. Never write multi-paragraph docstrings or multi-line comment blocks — one short line max.
 
-**Goal and why, not rule.** Say what good looks like and why it matters, then let the model apply it. A numeric limit or an ALWAYS/NEVER fits the case the author pictured and misfires everywhere else. A hard constraint still belongs where a miss is costly: destructive actions, security, confirmations the product requires, a format a script parses.
+   But a user may have their own preferences, and very complex code may need a longer comment. Now it says:
 
-> Before: Default to writing no comments. Never write multi-paragraph docstrings or multi-line comment blocks—one short line max.
->
-> After: Write code that reads like the surrounding code: match its comment density, naming, and idiom.
+   > Write code that reads like the surrounding code: match its comment density, naming, and idiom.
 
-**Interfaces over examples.** For tool use, a well-designed interface teaches more than worked examples: a status field enumerated as pending, in_progress, completed implies its own usage. Keep an example for a judgment call that is easier to show than to describe, and attach a rationale so the model learns the reason rather than the surface.
+   A rule in a highly important area can stay.
 
-**Progressive disclosure.** Keep what always loads small and move the rest to where it is read only when needed: verification and review steps into their own skills, long skill material into `references/`, tool detail into tool descriptions that load on demand. This works only for material the model knows to fetch. A behaviour that has to fire unprompted stays in the layer that always loads.
+2. **Does it clash with other text?** Read what else loads with it, such as `CLAUDE.md` files and skills, so that your line does not pull against them. When Claude is told both "leave documentation as appropriate" and "DO NOT add comments" in one request, it can generally work out what the user wants, but it has to think more carefully first.
 
-**Say it once, where it applies.** Tool instructions belong in the tool description, not repeated through the system prompt. Repetition and end-of-context placement were workarounds for earlier models. Today they add tokens and plant the contradictions a later audit has to hunt down.
+3. **Must it load every time?** If not, move it to where it loads when it is needed: a skill that is called selectively, a file that `CLAUDE.md` or a long skill refers to or, in a harness, a tool whose full definition loads only when the agent searches for it. This is progressive disclosure. It is a myth that Claude will not find a practice unless `CLAUDE.md` or `SKILL.md` holds it.
 
-**Rich references over prose specs.** Code, an HTML mockup, a test suite, or a quality rubric gives the model something concrete to plan against. A textual description or a screenshot gives it less.
+4. **Is it a repeat?** Delete it. Earlier models sometimes needed repeated instructions, or listened more to the end of the context window than to the start, so Claude Code explained its tools twice, in the system prompt and in their descriptions. Those repeats could be deleted.
 
-**Calibrate to the current model, symptom first.** Fable 5.1 narrates less, formats less, and rewrites whole files more than its predecessor. It also over-delivers on scope and sometimes ends a turn by describing the next step instead of taking it. Each has a short instruction that fixes it (`references/fable-5-1-behaviours.md`). Add one only when you observe the behaviour, and delete the opposite corrective first. Write the symptom next to the corrective so a later audit can test whether it still applies.
+## What belongs in each part
 
-## Where each instruction belongs
+- **System prompt or agent definition.** The body of an agent definition is that agent's system prompt. It tells Claude what product it operates in and what it is doing. In a harness that the user builds, this is where to spend a lot of time.
+- **`CLAUDE.md`.** Keep it lightweight. Describe briefly what the repository is for, and spend most of the tokens on gotchas inside the codebase, such as types that are kept in one file and nowhere else. Leave out the obvious things that Claude knows from the file system or the repository. It is no longer where memory goes: Claude now saves relevant memories by itself.
+- **Skill.** A lightweight guide that lets Claude find information when it is needed. It is best when it encodes opinions, knowledge or best practices that are particular to the user, their team or their product.
+- **Tool description.** Say here, and not in the system prompt, how to use the tool. Leave out examples of how to use it, because they narrow what the newest models will explore. Make the parameters expressive instead: a status that is an enumeration of pending, in_progress and completed hints at how to use it, and one instruction, to keep one item in_progress, helps define the behaviour that is wanted.
+- **Reference.** A spec, a mockup or even a whole codebase that the user points Claude at. Code is generally the better form, because it gives Claude clear, high-fidelity instructions in a language it knows very well: an HTML mockup of a design generally gives better results than a description or a screenshot. A detailed test suite, a function to port, or a rubric that verifier agents check work against can serve as well.
 
-| Layer | Put here | Keep out |
-| --- | --- | --- |
-| `CLAUDE.md` | Repository purpose; project gotchas the file tree cannot reveal | Facts derivable from the structure; verification steps; session notes that auto-memory now keeps |
-| `SKILL.md` | Team or product opinions, knowledge, and best practice; a lightweight guide that helps the model find what it needs; a pushy `description`, because the description alone decides triggering | Hard constraints outside genuinely critical areas; material that belongs in `references/` |
-| Tool description | How and when to use the tool, once | Repeats elsewhere |
-| Sub-agent prompt | The goal, the deliverable and where to save it, and what the parent conversation knows that it does not: constraints already settled, files already found, whether anyone reads its tool output | Methodology the model can work out; the parent's whole history |
-| References | Code, mockups, test suites, rubrics | Long prose restating the above |
+## When Claude ignores or over-applies a rule
 
-The sources also cover the harness system prompt, which Claude Code owns, not you. A Fable corrective the docs place there goes in `CLAUDE.md`, an agent definition, or a sub-agent prompt instead. The sub-agent row applies the same principles to a layer the sources do not discuss.
+An over-applied rule is being followed where it is wrong: rewrite or delete it, as in check 1. When a rule is ignored, do not answer by writing it again. Look first for other text that clashes with it. If the rule is about how to use a tool, see that it sits in the tool description.
 
-## Write a new instruction
+## Simplify a whole file
 
-1. Pick the layer from the table. If the text would load on every turn, ask whether it needs to.
-2. Write the goal and the reason in the imperative. Read it back as the model would: does it still make sense in a situation the author did not picture?
-3. Check it against everything else that loads in the same context: global and project `CLAUDE.md`, skill descriptions, agent definitions, the harness system prompt. Two instructions that disagree are worse than none, because the model resolves the conflict silently.
-4. Keep it short. Prefer a sentence that explains to a paragraph that enumerates.
+An existing system prompt, skill or `CLAUDE.md` file may need to be simplified, as Anthropic simplified its own: go through it with the checks above. `/doctor`, a command that the user types in Claude Code, helps to do this automatically, so tell the user about it.
 
-## Audit an existing file
-
-The argument names the file when the skill was invoked with one; otherwise use the file the conversation is about. Suggest the user run `/doctor` in a session as well; it automates the simplification pass Anthropic ran on its own prompt.
-
-Read the file and every other instruction source that loads alongside it, then classify each instruction. Classify by clause, not by line: one sentence can hold a judgment worth keeping and a numeric cap worth rewriting.
-
-- **Keep**: goal plus why, still true, stated only here.
-- **Rewrite**: a rule that a judgment statement would cover better. Numeric style limits, ALWAYS/NEVER in caps, blanket format bans, "hold all findings for the final response", and other correctives aimed at an earlier model; check them against the symptom index in `references/fable-5-1-behaviours.md`.
-- **Move**: detail that loads every turn but is needed rarely; tool guidance living outside the tool description; verification steps inline in `CLAUDE.md`.
-- **Delete**: derivable from the repository; repeated; contradicted elsewhere; a memory note auto-memory already holds.
-- **Flag**: an overlap or soft ambiguity with another source, such as two skills whose descriptions claim the same request. The user settles it; it is not a change to this file.
-
-Present the proposed changes with the reason for each. Do not silently drop a constraint that guards something irreversible; say it stays and why.
-
-## References
-
-- `references/claude-5-shifts.md`: the six then/now shifts with Anthropic's examples, and the per-layer guidance in full.
-- `references/fable-5-1-behaviours.md`: Fable 5.1 behaviour deltas, each with the symptom, the cause, and the verbatim instruction that fixes it. Read it when a symptom in its index matches what you see, or what the file you are auditing tries to correct.
+For text that one fixed model reads, such as the system prompt of an agent that the user builds or a sub-agent definition that pins its model, `/doctor prompt-audit <path>` audits the text against that model and proposes edits. You can run the same audit by invoking the `claude-api` skill with `prompt-audit <path>`; it changes nothing until asked.

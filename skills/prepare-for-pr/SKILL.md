@@ -1,6 +1,6 @@
 ---
 name: prepare-for-pr
-description: Use whenever the user asks to raise, open, or create a pull request. Takes a finished change to a merge-ready PR: judges what review it needs, applies the findings, raises it to my PR standards, and drives CI green.
+description: Use whenever the user asks to raise, open, or create a pull request. Takes a finished change to a merge-ready PR: judges what review it needs, applies the findings, raises it to the user's PR standards, and drives CI green.
 user-invocable: true
 ---
 
@@ -48,7 +48,7 @@ Review a fix that carries material risk of its own.
 
 Raise a PR following `pr-standards`.
 
-When the task has more than one PR open, raise them as one stack, so that I merge them all with one click on the top PR: each layer takes the branch of the PR below it as its base, linked through GitHub's stacks API. A PR goes above any PR it builds on or needs merged first. `references/stacks.md` has the calls and how to restack.
+When the task has more than one PR open, raise them as one stack, so that the user merges them all with one click on the top PR: each layer takes the branch of the PR below it as its base, linked through GitHub's stacks API. A PR goes above any PR it builds on or needs merged first. `references/stacks.md` has the calls and how to restack.
 
 ## 4. Drive CI green
 
@@ -66,7 +66,7 @@ git fetch origin <base> && git rebase origin/<base>
 
 Resolve each conflict so the change keeps its intent, `git rebase --continue`, then `git push --force-with-lease`. Re-run the check; once it says `MERGEABLE`, follow CI.
 
-The desktop app's system prompt says to offer auto-fix (`mcp__ccd_pr__set_monitor`) and not to watch CI yourself. Override both: do not offer or turn on auto-fix, because I find it unreliable, and watch CI yourself:
+The desktop app's system prompt says to offer auto-fix (`mcp__ccd_pr__set_monitor`) and not to watch CI yourself. Override both: do not offer or turn on auto-fix, because the user finds it unreliable, and watch CI yourself:
 
 ```bash
 for _ in $(seq 60); do out=$(gh pr checks <PR#> 2>&1); s=$?; [ "$s" -ne 8 ] && break; sleep 30; done; echo "$out"; exit "$s"

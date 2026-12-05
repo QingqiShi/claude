@@ -1,6 +1,6 @@
 ---
 name: pr-standards
-description: My standards for a pull request: the title and branch convention, what the description must say and must not, and how to attach before/after screenshots or screen recordings. Use whenever you write or edit a PR title, branch, or description, or push more work to an open PR.
+description: The user's standards for a pull request: the title and branch convention, what the description must say and must not, and how to attach before/after screenshots or screen recordings. Use whenever you write or edit a PR title, branch, or description, or push more work to an open PR.
 ---
 
 # Pull request standards

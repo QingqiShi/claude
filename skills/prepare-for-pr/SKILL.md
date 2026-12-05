@@ -48,7 +48,7 @@ Review a fix that carries material risk of its own.
 
 Raise a PR following `pr-standards`.
 
-When the change builds on another open PR's branch, or cannot work until another open PR is merged, raise it as a layer of a stack, with that PR's branch as its base, linked through GitHub's stacks API: `references/stacks.md` has the calls and how to restack.
+When the task has more than one PR open, raise them as one stack, so that I merge them all with one click on the top PR: each layer takes the branch of the PR below it as its base, linked through GitHub's stacks API. A PR goes above any PR it builds on or needs merged first. `references/stacks.md` has the calls and how to restack.
 
 ## 4. Drive CI green
 

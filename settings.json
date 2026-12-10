@@ -186,5 +186,8 @@
     ]
   },
   "voiceEnabled": true,
-  "language": "中文"
+  "language": "中文",
+  "skillOverrides": {
+    "domain-modeling": "user-invocable-only"
+  }
 }

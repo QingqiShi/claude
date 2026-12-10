@@ -1,21 +1,21 @@
 ---
 name: writing
-description: How the user wants English prose written, so that a reader understands each sentence on a quick first read. Use it whenever you write or rewrite text that a person or an agent will read, such as a PR description, a commit message, a code comment, an AGENTS.md or CLAUDE.md file, a README, a skill, a doc page or a report.
+description: How the user wants English text written, so that a reader understands each sentence on a quick first read. Use it whenever you write or rewrite text that a person or an agent will read, such as a PR description, a commit message, a code comment, a name in code, an AGENTS.md or CLAUDE.md file, a README, a skill, a doc page or a report.
 ---
 
 # Writing
 
 Write for a reader who skims. They know software in general but not this part of the code. Each sentence should make sense the first time they read it, without going back.
 
-Other skills say what a particular text must contain, such as `pr-standards` for a PR description and `agent-instructions` for a skill or a CLAUDE.md file. This skill is about the sentences.
+Other skills say what a particular text must contain, such as `pr-standards` for a PR description and `agent-instructions` for a skill or a CLAUDE.md file. This skill is about the words and the sentences.
 
 ## Words
 
-Where software already has a term for the thing, use it, such as context window, token, cache or retry. The reader knows that term. Do not swap it for an everyday word or a metaphor, because the reader then has to work out what you mean.
+Use the term that software already has for a thing, such as context window, token, cache or retry. When there is no such term, describe the thing in plain words. Do not name it with a metaphor or with an everyday word that has a special meaning. The reader has to work out what such a name means before they can read on. An everyday word is the harder of the two to spot, because it does not look like jargon.
 
-When the code gives an everyday word a special meaning, treat that word as jargon. It is the easiest jargon to miss, because it does not look like jargon. Explain it the first time it appears, or describe the thing in plain words instead.
+These rules apply to the names in your sentences and to the names in code: files, types, functions and keys. They also apply to a name that someone else chose, in a task, in a conversation or in existing code. A metaphor does not become plain because the code already uses it.
 
-Call a thing by one name everywhere: the name that the code or the project's glossary gives it. When a rewrite of one file would change a term, change it in every file at once, or keep it.
+Call one thing by one name in every file. When you rename a thing, rename it in every file at once. When a metaphor names something in code that your change does not touch, keep the name, and explain it in plain words where it first appears.
 
 Keep verbs as verbs. When you turn a verb into a noun to save words, the sentence loses the person or thing that acts, so say who does what.
 

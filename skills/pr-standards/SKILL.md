@@ -9,7 +9,7 @@ description: The user's standards for a pull request: the title and branch conve
 
 Conventional Commits, lowercase: the commit, the PR title, and the branch (`<type>/<kebab-desc>`) all carry the same type. Recheck the type whenever the WHY changes, because the WHY decides what the change is. In a worktree, rename the branch the harness created instead of branching off it.
 
-The titles of past PRs show how a title reads in this repository. Their descriptions are not a model: a habit copied from one spreads to every PR after it. Write the description from this standard alone.
+The titles of past PRs show how a title reads in this repository. Their descriptions are not a model: a habit copied from one spreads to every PR after it. Write the description from this standard alone. When you rewrite a description, follow the `writing` skill's steps for rewriting a text, so that the old wording does not carry over.
 
 ## The WHY comes from the person, not the diff
 
@@ -29,7 +29,7 @@ Leave nothing for the reviewer to do before approving: no "please verify", no op
 
 Do not argue the change's case — proving what it did not break, or what another PR did not cause. A fact that matters, such as the bug predating this branch, gets one clause, not a paragraph.
 
-Write plain natural prose in short sentences and remove all mannered prose — metaphor or flourish where a literal phrase exists. Write as you would explain the change to a colleague: one idea to a sentence, each with its own verb, and no clipped phrase or clause nested inside another. Keep a paragraph to one point in a few sentences. Bold the phrase that carries a key paragraph's point so a scan finds it, and use a heading or list only where the content has that shape: several changes in one PR are a list, a line or two each, not a packed paragraph per change.
+Write the sentences by the `writing` skill. Keep a paragraph to one point in a few sentences. Bold the phrase that carries a key paragraph's point so a scan finds it, and use a heading or list only where the content has that shape: several changes in one PR are a list, a line or two each, not a packed paragraph per change.
 
 A structural change is expected to carry a visual, and prose is for the meaning a visual cannot carry. Show the change as a diff against the existing shape, so the reviewer sees what moved without re-reading the whole. Keep only the nodes that make the point, and place the visual next to the sentence it supports. Match the notation to what the reviewer already reads for that kind of structure:
 

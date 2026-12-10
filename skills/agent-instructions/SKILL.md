@@ -12,6 +12,8 @@ Anthropic found that it had overconstrained Claude Code through its system promp
 
 Write a `CLAUDE.md` file or a skill for Claude 5 generation models in general, not for one of them: whichever model runs the session reads it, and so do its sub-agents.
 
+Write the sentences by the `writing` skill. An agent copies the style of the instructions it reads into everything it writes, so an odd sentence here spreads.
+
 ## Check each instruction
 
 When you write or revise such text for a user, ask these questions of each line.

@@ -47,4 +47,11 @@ When the text tells an agent what to do, a change of wording can change what the
 
 ## Check the draft
 
-When the draft is done, read each sentence as that skimming reader, and rewrite every sentence that makes you slow down. Then read it once more as a whole, to check that it still says one thing at a time.
+When the draft is done, read each sentence as that skimming reader, and rewrite every sentence that makes you slow down.
+
+Find the subject and the verb of each sentence. When the subject is a thing, such as a gap, a question or a result, and a person or an agent did the action, make them the subject. When the subject holds a clause, move that clause into a when clause.
+
+- Before: a gap that it named led to no more work.
+- After: when the manager found that it did not know something, it wrote that down and did not look further.
+
+Then read the draft once more as a whole, to check that it still says one thing at a time.

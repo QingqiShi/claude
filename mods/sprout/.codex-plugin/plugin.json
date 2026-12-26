@@ -9,6 +9,6 @@
     "developerName": "Qingqi Shi",
     "defaultPrompt": "Open Miao and show my Codex usage and quota."
   },
-  "skills": "./skills/",
-  "mcpServers": "./.mcp.json"
+  "skills": "./codex/skills/",
+  "mcpServers": "./codex/mcp.json"
 }

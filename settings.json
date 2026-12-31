@@ -6,7 +6,6 @@
     "CLAUDE_CODE_ARTIFACT": "1",
     "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
     "CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS": "100000",
-    "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": "true",
     "CLAUDE_CODE_SHELL": "/opt/homebrew/bin/bash"
   },
   "attribution": {
@@ -27,6 +26,10 @@
     ]
   },
   "model": "opus[1m]",
+  "skillOverrides": {
+    "domain-modeling": "user-invocable-only",
+    "lytenyte-grid": "name-only"
+  },
   "hooks": {
     "PreToolUse": [
       {
@@ -73,7 +76,7 @@
     "frontend-design@claude-plugins-official": true,
     "skill-creator@claude-plugins-official": true,
     "codex@openai-codex": true,
-    "neon-postgres@neon": true,
+    "neon-postgres@neon": false,
     "typesafe@typesafe-ai": true
   },
   "extraKnownMarketplaces": {
@@ -96,6 +99,7 @@
       }
     }
   },
+  "language": "中文",
   "feedbackDrafts": "off",
   "spinnerVerbs": {
     "mode": "replace",
@@ -139,10 +143,10 @@
   "modelSettings": {
     "claude-opus-5-5": {
       "effortLevel": "high",
-      "autoCompactWindow": 400000
+      "autoCompactWindow": "auto"
     },
     "claude-fable-5-2": {
-      "autoCompactWindow": 400000
+      "autoCompactWindow": "auto"
     }
   },
   "advisorModel": "fable",
@@ -185,9 +189,5 @@
       "**Repository visibility**: public. Every repository I work in is public, so a commit or push anywhere publishes to the internet. Treat a repository as private only when the transcript shows it."
     ]
   },
-  "voiceEnabled": true,
-  "language": "中文",
-  "skillOverrides": {
-    "domain-modeling": "user-invocable-only"
-  }
+  "voiceEnabled": true
 }

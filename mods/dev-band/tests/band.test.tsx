@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 import type { TestBody } from 'claude-code/testing'
-import type { TurnUsage } from 'claude-code'
+import type { SessionContextBreakdown, TurnUsage } from 'claude-code'
 
 const BAND = {
   plugin: 'dev-band',
@@ -93,6 +93,33 @@ test('the band shows the context fill, the running agents and the cost', async (
     expect(words).toMatch(/2 个子代理/)
     expect(words).toMatch(/\$1\.23/)
   }
+})
+
+test('the limit follows the auto-compact window when the engine lowers it mid-session', async ($, on) => {
+  mock.clock(on, { now: 1_000_000 })
+  let compactWindow = 1_000_000
+  on('session.usage', () => ({
+    value: {
+      startedAt: 0,
+      context: {
+        tokens: 110_000,
+        window: 1_000_000,
+        breakdown: { rawMaxTokens: compactWindow, isAutoCompactEnabled: true } as SessionContextBreakdown,
+      },
+      rateLimits: [],
+    },
+  }))
+  on('agent.list', () => ({ value: [] }))
+  on('session.start', (_$, e) => ({ cwd: e.cwd }))
+  const step = cacheSteps(on)
+
+  await $.session.start({ cwd: '/tmp', surface: 'desktop', isInteractive: true })
+  await step($, WRITE)
+  for (const surface of SURFACES) expect(await bandWords($, surface)).toMatch(/11%.*110k \/ 1M/)
+
+  compactWindow = 400_000
+  await step($, HIT)
+  for (const surface of SURFACES) expect(await bandWords($, surface)).toMatch(/28%.*110k \/ 400k/)
 })
 
 test('the agents segment is hidden while no agent runs', async ($, on) => {

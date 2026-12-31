@@ -62,27 +62,15 @@ let redraw: { at: number; cancel: () => void } | null = null
 
 const ACTIVE_STATUSES = new Set(['pending', 'running', 'waiting'])
 
-function toContext(usage: SessionContextUsage | undefined, limit: number | null): DevBandContext | null {
-  if (!usage || usage.tokens === undefined) return null
-  const window = limit ?? usage.window
+function toContext(usage: SessionContextUsage): DevBandContext | null {
+  if (usage.tokens === undefined) return null
+  const window = usage.breakdown?.isAutoCompactEnabled ? usage.breakdown.rawMaxTokens : usage.window
   if (window <= 0) return null
 
   return {
     percent: Math.round((usage.tokens / window) * 100),
     tokens: usage.tokens,
     window,
-  }
-}
-
-async function readCompactWindow($: EngineInterface) {
-  try {
-    const { context } = await $.session.usage({ breakdown: 'summary' })
-    const breakdown = context.breakdown
-    if (!breakdown?.isAutoCompactEnabled) return null
-
-    return breakdown.rawMaxTokens
-  } catch {
-    return null
   }
 }
 
@@ -110,7 +98,6 @@ function startRefreshing($: EngineInterface) {
   let isRunning = false
   let isAgain = false
   let stopPoll: (() => void) | null = null
-  let compactWindow: { model: number; limit: number | null } | null = null
   const last = new Map<string, string>()
 
   function isChanged(key: string, value: unknown) {
@@ -130,15 +117,9 @@ function startRefreshing($: EngineInterface) {
     try {
       do {
         isAgain = false
-        const usage = await $.session.usage()
+        const usage = await $.session.usage({ breakdown: 'summary' })
         if (usage.cost !== undefined) await recordCost($, usage.cost.usd)
-        if (compactWindow?.model !== usage.context.window) {
-          compactWindow = {
-            model: usage.context.window,
-            limit: await readCompactWindow($),
-          }
-        }
-        const fill = toContext(usage.context, compactWindow.limit)
+        const fill = toContext(usage.context)
         if (isChanged('context', fill)) await update($, context, () => fill)
 
         const listed = await $.agent.list()
@@ -439,6 +420,7 @@ export const register: Register = on => {
 
     const sentAt = await $.clock.now()
     await update($, cache, value => ({ ...value, inFlightSince: sentAt }))
+    requestRefresh?.()
     let usage: TurnUsage | null = null
     try {
       const response = yield* next(e)

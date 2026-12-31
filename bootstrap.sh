@@ -60,7 +60,12 @@ jq -r '.enabledPlugins // {} | to_entries[] | select(.value==true) | .key' "$SET
     claude plugin install "$plugin" --scope user || warn "  (already installed or failed: $plugin)"
   done
 
-# 3. `skills`-CLI third-party skills -----------------------------------------
+# 3. MCP servers (kept in ~/.claude.json, which this repo does not hold) -----
+log "Adding the Neon MCP server…"
+claude mcp add --scope user --transport http neon https://mcp.neon.tech/mcp \
+  || warn "  (already added or failed: neon)"
+
+# 4. `skills`-CLI third-party skills -----------------------------------------
 log "Installing skills-CLI skills…"
 for entry in "${SKILLS_CLI_PACKAGES[@]}"; do
   repo="${entry%%|*}"; name="${entry##*|}"
@@ -68,7 +73,7 @@ for entry in "${SKILLS_CLI_PACKAGES[@]}"; do
   npx --yes skills add "$repo" --skill "$name" --global --agent claude-code --copy --yes || warn "  (failed: $name)"
 done
 
-# 4. playwright-cli (binary-generated — must flow in from the install command)
+# 5. playwright-cli (binary-generated — must flow in from the install command)
 log "Installing $PLAYWRIGHT_CLI_PKG and regenerating skills/playwright-cli/…"
 npm install -g "$PLAYWRIGHT_CLI_PKG"
 # Run from the parent of ~/.claude: playwright-cli creates its workspace at
@@ -76,7 +81,7 @@ npm install -g "$PLAYWRIGHT_CLI_PKG"
 ( cd "$(dirname "$CLAUDE_DIR")" && playwright-cli install --skills ) \
   || warn "  (playwright-cli install --skills failed)"
 
-# 5. Global git ignore for HANDOFF.md (session memory, see hooks/main-agent.md) --
+# 6. Global git ignore for HANDOFF.md (session memory, see hooks/main-agent.md) --
 GLOBAL_IGNORE="$(git config --global --get core.excludesfile || true)"
 GLOBAL_IGNORE="${GLOBAL_IGNORE/#\~/$HOME}"
 GLOBAL_IGNORE="${GLOBAL_IGNORE:-${XDG_CONFIG_HOME:-$HOME/.config}/git/ignore}"
@@ -84,4 +89,4 @@ log "Ignoring HANDOFF.md globally in ${GLOBAL_IGNORE}…"
 mkdir -p "$(dirname "$GLOBAL_IGNORE")"
 grep -qxF 'HANDOFF.md' "$GLOBAL_IGNORE" 2>/dev/null || echo 'HANDOFF.md' >> "$GLOBAL_IGNORE"
 
-log "Done. Restart Claude Code to load newly-installed plugins."
+log "Done. Restart Claude Code to load newly-installed plugins. To sign in to Neon, run: claude mcp login neon"

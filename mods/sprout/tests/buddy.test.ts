@@ -23,7 +23,7 @@ const INPUT: UploadInput = {
   tzOffsetMin: 480,
   scan: SCAN,
   quota: { at: NOW, five: { pct: 12.5, resetsAt: NOW + 3_600_000 }, week: null, samples: [{ at: NOW - 60_000, five: 10 }, { at: NOW, five: 12.5 }] },
-  github: { fetchedAt: NOW, total: 12, start: '2025-11-02', levels: '0123' },
+  github: { fetchedAt: NOW, total: 12, start: '2025-11-02', levels: '0123', counts: [0, 1, 4, 7] },
   merges: {
     fetchedAt: NOW,
     from: '2026-10-09',
@@ -49,13 +49,19 @@ test('the upload carries only what the page shows: no repository, title, chunk o
       { day: '2026-11-06', tokens: 2000, costUsd: 1 },
     ],
     quota: { at: NOW, five: { pct: 12.5, resetsAt: NOW + 3_600_000 }, week: null, samples: [{ at: NOW - 60_000, five: 10 }, { at: NOW, five: 12.5 }] },
-    github: { fetchedAt: NOW, total: 12, start: '2025-11-02', levels: '0123' },
+    github: { fetchedAt: NOW, total: 12, start: '2025-11-02', levels: '0123', counts: [0, 1, 4, 7] },
     merges: { from: '2026-10-09', days: [{ day: '2026-11-06', prs: 2, additions: 40, deletions: 3 }] },
     party: { number: 3459, until: NOW + 60_000 },
     growth: { highest: 3, levelUp: { level: 3, until: NOW + 60_000 } },
     pet: { fed: 5, patted: 7 },
   })
   expect(JSON.stringify(body)).not.toMatch(/shiqingqi|feat\(ui\)|chunks|title|repo|line/)
+})
+
+test('a calendar that an older version saved uploads without counts', async () => {
+  const github = { fetchedAt: NOW, total: 12, start: '2025-11-02', levels: '0123' }
+
+  expect(Object.keys(uploadBodyOf({ ...INPUT, github }).github ?? {})).toEqual(['fetchedAt', 'total', 'start', 'levels'])
 })
 
 test('an empty Mac uploads nulls, and merges without a first day are left out', async () => {

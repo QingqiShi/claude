@@ -35,7 +35,8 @@ export type SproutQuota = {
   samples: SproutSample[]
 }
 
-export type SproutGithub = { fetchedAt: number; total: number; start: string; levels: string }
+/** `levels` has one digit and `counts` one number per day from `start` on. A calendar that an older version saved has no `counts`. */
+export type SproutGithub = { fetchedAt: number; total: number; start: string; levels: string; counts?: number[] }
 
 export type SproutMergeDay = { day: string; prs: number; additions: number; deletions: number }
 

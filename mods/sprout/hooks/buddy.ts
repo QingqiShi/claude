@@ -135,6 +135,7 @@ export function uploadBodyOf(input: UploadInput): UploadBody {
             total: whole(input.github.total),
             start: input.github.start,
             levels: input.github.levels.slice(0, MAX_DAYS),
+            ...(input.github.counts === undefined ? {} : { counts: input.github.counts.slice(0, MAX_DAYS).map(whole) }),
           },
     merges:
       merges === null || !DAY.test(merges.from)

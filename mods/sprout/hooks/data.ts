@@ -239,7 +239,7 @@ type CalendarReply = {
       contributionsCollection?: {
         contributionCalendar?: {
           totalContributions?: number
-          weeks?: Array<{ contributionDays?: Array<{ date?: string; contributionLevel?: string }> }>
+          weeks?: Array<{ contributionDays?: Array<{ date?: string; contributionLevel?: string; contributionCount?: number }> }>
         }
       }
     }
@@ -258,15 +258,19 @@ export function parseCalendar(reply: unknown, fetchedAt: number): SproutGithub |
     total: calendar.totalContributions ?? 0,
     start,
     levels: days.map(day => LEVEL[day.contributionLevel ?? 'NONE'] ?? '0').join(''),
+    counts: days.map(day => day.contributionCount ?? 0),
   }
 }
 
+export function isCalendarDue(current: SproutGithub | null, now: number) {
+  return current === null || current.counts === undefined || now - current.fetchedAt >= CALENDAR_MS
+}
+
 async function refreshCalendar($: EngineInterface, now: number) {
-  const current = await read($, githubState)
-  if (current !== null && now - current.fetchedAt < CALENDAR_MS) return
+  if (!isCalendarDue(await read($, githubState), now)) return
   const reply = await graphql(
     $,
-    'query{viewer{contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionLevel}}}}}}',
+    'query{viewer{contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionLevel contributionCount}}}}}}',
   )
   const calendar = parseCalendar(reply, now)
   if (calendar === null) return

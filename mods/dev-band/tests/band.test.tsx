@@ -8,6 +8,7 @@ const BAND = {
   requestId: 'above-prompt',
   props: {
     hasSurvey: false,
+    isCollapsed: false,
     isWorking: false,
     maxRows: 10,
     bodyColumns: 120,
@@ -169,6 +170,7 @@ test('the cost change shows only while it is fresh', async ($, on) => {
 })
 
 test('with nothing to show the band is left to the engine', async ($, on) => {
+  mock.clock(on, { now: 1_000_000 })
   on('ui.render', ($, e) => {
     const { Text } = $.ui.resolve(e)
 

@@ -139,7 +139,6 @@
     ]
   },
   "promptCacheTtl": "1h",
-  "effortLevel": "xhigh",
   "advisorModel": "fable",
   "promptSuggestionEnabled": false,
   "awaySummaryEnabled": false,
